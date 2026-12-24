@@ -4,6 +4,7 @@
 # list of them for ./uninstall.sh.
 #
 #   ./install.sh                  into ~/.local (no sudo)       -> ~/.local/bin/granjon
+#   ./install.sh --release   the same: this always builds a release
 #   ./install.sh --system         into /usr/local (asks for sudo) -> /usr/local/bin/granjon
 #   ./install.sh --prefix DIR     anywhere else
 #   ./install.sh --no-test        skip the selftest
@@ -14,6 +15,12 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
+# This always builds a release; --release is accepted so every app's installer
+# takes the same option.
+rel_args=()
+for a in "$@"; do if [ "$a" != --release ]; then rel_args+=("$a"); fi; done
+set -- ${rel_args[@]+"${rel_args[@]}"}
+
 prefix="$HOME/.local"
 sudo=""
 test=1
@@ -22,7 +29,7 @@ while [[ $# -gt 0 ]]; do
         --system)  prefix="/usr/local"; sudo="sudo" ;;
         --prefix)  prefix="${2:?--prefix needs a folder}"; shift ;;
         --no-test) test=0 ;;
-        -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "install.sh: unknown option $1 (try --help)" >&2; exit 2 ;;
     esac
     shift
