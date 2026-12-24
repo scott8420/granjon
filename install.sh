@@ -21,6 +21,16 @@ rel_args=()
 for a in "$@"; do if [ "$a" != --release ]; then rel_args+=("$a"); fi; done
 set -- ${rel_args[@]+"${rel_args[@]}"}
 
+# A build-install/ made in another folder (the project moved) makes CMake refuse.
+# It is only a build folder: start it fresh.
+if [ -f build-install/CMakeCache.txt ]; then
+    was="$(sed -n 's/^CMAKE_HOME_DIRECTORY:INTERNAL=//p' build-install/CMakeCache.txt)"
+    if [ "$(realpath -m "$was")" != "$(realpath .)" ]; then
+        echo "build-install/ was made for $was -- starting it fresh"
+        rm -rf build-install
+    fi
+fi
+
 prefix="$HOME/.local"
 sudo=""
 test=1
